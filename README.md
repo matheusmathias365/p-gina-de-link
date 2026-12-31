@@ -55,7 +55,14 @@ O Access Token nunca entra neste repositório nem na página. Se ele vazar, gere
 
 O valor vai de R$ 1 a R$ 5.000. Para mudar, ajuste `MIN` e `MAX` em `pix-criar.mjs` e a função `lerValor` em `public/index.html`.
 
-Se o Mercado Pago falhar, a página oferece o LivePix.
+Se der erro, a página mostra um código:
+
+| Código | O que fazer |
+|---|---|
+| `sem_token` | Crie `MP_ACCESS_TOKEN` no Netlify para esse ambiente e publique de novo |
+| `400_invalid_email_for_sandbox` | O token é de teste, que só aceita e-mail `@testuser.com`. Use o de produção no site real |
+| começa com `401` | Token errado, incompleto ou de outro ambiente. Copie de novo |
+| começa com `403` | A aplicação não tem permissão ou a conta tem restrição. Veja no painel do Mercado Pago |
 
 ## Testes
 

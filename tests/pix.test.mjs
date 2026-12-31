@@ -34,7 +34,9 @@ test('recusa pedido vindo de outro site', async () => assert.equal((await post(b
 test('sem token avisa que não está configurado', async () => { token = ''; assert.equal((await post(bom)).status, 503); assert.equal((await get('ORD01TESTE000000')).status, 503); });
 test('erro do Mercado Pago não vaza detalhes', async () => {
   resposta = [401, { message: 'segredo' }];
-  const r = await post(bom); assert.equal(r.status, 502); assert.deepEqual(await r.json(), { erro: 'mercado_pago' });
+  const r = await post(bom); assert.equal(r.status, 502); assert.deepEqual(await r.json(), { erro: 'mercado_pago', codigo: '401_sem_detalhe' });
+  resposta = [400, { errors: [{ code: 'invalid_email_for_sandbox', message: 'segredo' }] }];
+  assert.deepEqual(await (await post(bom)).json(), { erro: 'mercado_pago', codigo: '400_invalid_email_for_sandbox' });
 });
 test('situação do pagamento', async () => {
   const caso = async (s, d, ref = 'apoio-1') => { resposta = [200, { status: s, status_detail: d, external_reference: ref, payer: { email: 'x' } }]; return (await get('ORD01TESTE000000')).json(); };

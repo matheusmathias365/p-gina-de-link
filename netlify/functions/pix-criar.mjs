@@ -10,7 +10,7 @@ export default async (req) => {
   if (req.headers.get('sec-fetch-site') === 'cross-site') return json({ erro: 'origem' }, 403);
 
   const token = Netlify.env.get('MP_ACCESS_TOKEN');
-  if (!token) return json({ erro: 'nao_configurado' }, 503);
+  if (!token) return json({ erro: 'nao_configurado', codigo: 'sem_token' }, 503);
 
   let corpo;
   try {
@@ -48,14 +48,16 @@ export default async (req) => {
     const order = await resposta.json().catch(() => null);
     const codigo = order?.transactions?.payments?.[0]?.payment_method?.qr_code;
     if (!resposta.ok || !order?.id || !codigo) {
-      // Registra só o código do erro, nunca o e-mail nem o token
-      console.error('mercado pago recusou', resposta.status, order?.errors?.map((e) => e.code) ?? order?.status_detail);
-      return json({ erro: 'mercado_pago' }, 502);
+      // Só o código do erro sai daqui, nunca a mensagem, o e-mail ou o token
+      const motivo = String(order?.errors?.[0]?.code ?? order?.code ?? 'sem_detalhe');
+      const codigo = `${resposta.status}_${/^[a-z0-9_]{1,60}$/i.test(motivo) ? motivo : 'sem_detalhe'}`;
+      console.error('mercado pago recusou', codigo);
+      return json({ erro: 'mercado_pago', codigo }, 502);
     }
     return json({ id: order.id, codigo });
   } catch (e) {
     console.error('falha ao chamar o mercado pago', e.name);
-    return json({ erro: 'mercado_pago' }, 502);
+    return json({ erro: 'mercado_pago', codigo: 'sem_conexao' }, 502);
   }
 };
 
