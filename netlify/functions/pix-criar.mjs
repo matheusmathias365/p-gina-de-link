@@ -5,12 +5,13 @@ const MAX = 5000;
 const json = (dados, status = 200) =>
   Response.json(dados, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
-export default async (req) => {
+export default async (req, context) => {
   // Só aceita pedidos feitos pela própria página
   if (req.headers.get('sec-fetch-site') === 'cross-site') return json({ erro: 'origem' }, 403);
 
-  const token = Netlify.env.get('MP_ACCESS_TOKEN');
-  if (!token) return json({ erro: 'nao_configurado', codigo: 'sem_token' }, 503);
+  const token = Netlify.env.get('MP_ACCESS_TOKEN')?.trim();
+  // O código mostra em qual ambiente do Netlify a variável está faltando
+  if (!token) return json({ erro: 'nao_configurado', codigo: `sem_token_${context?.deploy?.context ?? 'desconhecido'}` }, 503);
 
   let corpo;
   try {

@@ -46,3 +46,10 @@ test('situação do pagamento', async () => {
   assert.deepEqual(await caso('processed', 'accredited', 'outra-venda'), { erro: 'id' });
 });
 test('id malicioso não chega na API', async () => { assert.equal((await get('../v1/payments')).status, 400); assert.equal(chamadas.length, 0); });
+test('sem token informa o ambiente, e espaços no token são ignorados', async () => {
+  token = '';
+  const r = await criar(new Request('https://x/api/pix', { method: 'POST', body: JSON.stringify(bom) }), { deploy: { context: 'production' } });
+  assert.equal((await r.json()).codigo, 'sem_token_production');
+  token = ' abc \n'; await post(bom);
+  assert.equal(chamadas[0].headers.Authorization, 'Bearer abc');
+});

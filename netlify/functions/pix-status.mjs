@@ -5,7 +5,7 @@ const json = (dados, status = 200) =>
   Response.json(dados, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
 export default async (req, context) => {
-  const token = Netlify.env.get('MP_ACCESS_TOKEN');
+  const token = Netlify.env.get('MP_ACCESS_TOKEN')?.trim();
   if (!token) return json({ erro: 'nao_configurado' }, 503);
   const id = context.params?.id ?? '';
   if (!/^[A-Z0-9]{10,64}$/i.test(id)) return json({ erro: 'id' }, 400);

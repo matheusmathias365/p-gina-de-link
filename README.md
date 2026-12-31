@@ -59,7 +59,7 @@ Se der erro, a página mostra um código:
 
 | Código | O que fazer |
 |---|---|
-| `sem_token` | Crie `MP_ACCESS_TOKEN` no Netlify para esse ambiente e publique de novo |
+| começa com `sem_token` | Crie `MP_ACCESS_TOKEN` no Netlify para o ambiente que aparece no fim do código e publique de novo |
 | `400_invalid_email_for_sandbox` | O token é de teste, que só aceita e-mail `@testuser.com`. Use o de produção no site real |
 | começa com `401` | Token errado, incompleto ou de outro ambiente. Copie de novo |
 | começa com `403` | A aplicação não tem permissão ou a conta tem restrição. Veja no painel do Mercado Pago |
