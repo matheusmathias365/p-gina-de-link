@@ -100,19 +100,30 @@ dialog button{background:#ffffff26;margin-top:8px}
 .campo:focus-within{outline:2px solid #fff}
 .campo input{flex:1;width:100%;height:64px;border:0;outline:0;background:none;color:#fff;font:inherit}
 .campo input::placeholder{color:#ffffff80}
-#pix #pixcopiar{margin:0;background:#c42a14}#pixcopiar:disabled{opacity:.45;cursor:default}
+.campo.menor{font-size:17px;font-weight:400}.campo.menor input{height:52px}.campo+.campo{margin-top:-2px}
+#pix #pixreserva{margin-top:12px;background:#ffffff26}
+#pix #pixerro{margin:12px 4px 0;color:#ffb4a6;font-weight:600}
+#pix .nota{margin:12px 4px 0;font-size:13px}
+#pixpronto p#pixespera{margin:12px 4px 4px;text-align:center}
+#pixok{text-align:center;padding:12px 0}#pixok svg{width:64px;height:64px;padding:14px;border-radius:50%;background:#1f9d49}#pixok h3{margin:14px 0 4px;font-size:22px}
+[hidden]{display:none!important}
+#pix #pixgerar,#pix #pixcopiar{margin:0;background:#c42a14}#pixgerar:disabled{opacity:.45;cursor:default}
 #pixpronto{margin-top:14px}#pixpronto textarea{display:block;width:100%;height:76px;resize:none;border:0;border-radius:16px;padding:12px;background:#0006;color:#ffffffd9;font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
-#pix #pixpronto p{margin:0 4px 10px}
+#pix #pixpronto p{margin:14px 4px 10px}
 #aviso{position:fixed;left:50%;top:20px;translate:-50% 0;background:#fff;color:#111;font-size:15px;font-weight:600;padding:13px 20px;border-radius:99px;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #aviso.on{opacity:1;transform:none}
 </style>
 <dialog id="idade" aria-labelledby="t18"><h2 id="t18">Conteúdo para maiores de 18</h2><p>Você confirma que tem 18 anos ou mais?</p><a id="sim" target="_blank" rel="noopener">Tenho 18 ou mais</a><button id="nao">Voltar</button></dialog>
 <dialog id="pix" aria-labelledby="tpix"><h2 id="tpix">Enviar Pix</h2><button class="x" id="pixfechar" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<p>Para <span id="pixpara"></span></p>
-<div class="valores"><button data-v="10">R$ 10</button><button data-v="20">R$ 20</button><button data-v="50">R$ 50</button><button data-v="100">R$ 100</button></div>
+<p>Para Matheus Mathias</p>
+<div id="pixform"><div class="valores"><button data-v="10">R$ 10</button><button data-v="20">R$ 20</button><button data-v="50">R$ 50</button><button data-v="100">R$ 100</button></div>
 <label class="campo"><span>R$</span><input id="pixvalor" inputmode="decimal" autocomplete="off" placeholder="0,00" maxlength="10" aria-label="Valor em reais"></label>
-<button id="pixcopiar" disabled>Digite um valor</button>
-<div id="pixpronto" hidden><p>Agora abra o app do seu banco, escolha <b>Pix copia e cola</b> e cole o código. Confira o nome antes de confirmar.</p><textarea id="pixcodigo" readonly aria-label="Código Pix copia e cola"></textarea></div></dialog>
+<label class="campo menor"><input id="pixemail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="Seu e-mail" aria-label="Seu e-mail"></label>
+<button id="pixgerar" disabled>Digite um valor</button>
+<p id="pixerro" role="alert" hidden></p>
+<p class="nota">O Mercado Pago pede o e-mail de quem paga. Esta página não guarda.</p><a id="pixreserva" target="_blank" rel="noopener" hidden>Apoiar pelo LivePix</a></div>
+<div id="pixpronto" hidden><button id="pixcopiar">Copiar código Pix</button><p>Agora abra o app do seu banco, escolha <b>Pix copia e cola</b> e cole o código. Confira o nome antes de confirmar.</p><textarea id="pixcodigo" readonly aria-label="Código Pix copia e cola"></textarea><p id="pixespera" role="status">Aguardando o pagamento</p><button id="pixoutro">Mudar o valor</button></div>
+<div id="pixok" role="status" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg><h3>Pix recebido</h3><p>Valeu pelo apoio!</p></div></dialog>
 <div id="aviso" role="status"></div>
 <script>{
 // ===== SEUS LINKS: para trocar, edite entre as aspas =====
@@ -122,30 +133,17 @@ const LINKS = {
   privacy:    "https://privacy.com.br/profile/Doce_Segred0",
   academicos: "https://wa.me/5512992262582?text=" + encodeURIComponent("Olá! Quero um orçamento para trabalho acadêmico."),
   telegram:   "https://t.me/Doce_Segred0",
-  pix:        "https://livepix.gg/docezsegred0"  // usado só enquanto a chave Pix abaixo estiver vazia
+  pix:        "https://livepix.gg/docezsegred0"  // reserva: aparece só se o Mercado Pago falhar
 };
-// ===== SEU PIX: cole a chave cadastrada no Mercado Pago =====
-// Prefira a chave aleatória: ela não mostra CPF, telefone nem e-mail.
-// Se usar telefone, escreva com +55 e DDD. Nunca coloque senha ou token aqui.
-const PIX = {
-  chave:  "",
-  nome:   "Matheus Mathias",  // até 25 letras
-  cidade: "Brasil"            // até 15 letras
-};
-// Monta o "Pix copia e cola" no padrão BR Code do Banco Central
-const semAcento=(t,n)=>t.normalize('NFD').replace(/[^\x20-\x7e]/g,'').slice(0,n).trim();
-const bloco=(id,v)=>id+String(v.length).padStart(2,'0')+v;
-const crc16=t=>{let c=0xffff;for(const ch of t){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xffff}return c.toString(16).toUpperCase().padStart(4,'0')};
-const codigoPix=valor=>{const t=bloco('00','01')+bloco('26',bloco('00','br.gov.bcb.pix')+bloco('01',PIX.chave.trim()))+bloco('52','0000')+bloco('53','986')+bloco('54',valor.toFixed(2))+bloco('58','BR')+bloco('59',semAcento(PIX.nome,25))+bloco('60',semAcento(PIX.cidade,15))+bloco('62',bloco('05','***'))+'6304';return t+crc16(t)};
 // aceita 10 | 10,5 | 10.50 | 1.234,56
-const lerValor=t=>{t=t.replace(/[^\d.,]/g,'');t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\D|$))/g,'');const n=/^\d+(\.\d{0,2})?$/.test(t)?Number(t):0;return n>=.01&&n<=99999?n:0};
+const lerValor=t=>{t=t.replace(/[^\d.,]/g,'');t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\D|$))/g,'');const n=/^\d+(\.\d{0,2})?$/.test(t)?Number(t):0;return n>=1&&n<=5000?n:0};
 const $=i=>document.getElementById(i);let tm;
 const avisar=t=>{$('aviso').textContent=t;$('aviso').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('aviso').classList.remove('on'),2400)};
 for(const a of document.querySelectorAll('[data-k]')){
   const k=a.dataset.k,u=LINKS[k];
   a.href=u||'#';if(u){a.target='_blank';a.rel='noopener'}
   a.addEventListener('click',e=>{
-    if(k==='pix'&&PIX.chave.trim()){e.preventDefault();$('pix').showModal();return}
+    if(k==='pix'){e.preventDefault();$('pix').showModal();return}
     if(k==='privacy'){e.preventDefault();$('idade').showModal();return}
     if(!u){e.preventDefault();avisar('Este link ainda vai ser adicionado')}
   });
@@ -154,17 +152,41 @@ $('sim').href=LINKS.privacy||'#';
 $('sim').addEventListener('click',e=>{$('idade').close();if(!LINKS.privacy){e.preventDefault();avisar('Este link ainda vai ser adicionado')}});
 const reais=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const valores=document.querySelectorAll('.valores button');
-const atualizar=()=>{const n=lerValor($('pixvalor').value);$('pixcopiar').disabled=!n;$('pixcopiar').textContent=n?'Copiar código de '+reais(n):'Digite um valor';$('pixpronto').hidden=true;
+let pedido='',relogio,fim=0;
+const etapa=qual=>{for(const i of['pixform','pixpronto','pixok'])$(i).hidden=i!==qual};
+const emailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('pixemail').value.trim());
+const atualizar=()=>{const n=lerValor($('pixvalor').value);$('pixgerar').disabled=!n||!emailOk();
+  $('pixgerar').textContent=!n?($('pixvalor').value?'Use de R$ 1 a R$ 5.000':'Digite um valor'):emailOk()?'Gerar Pix de '+reais(n):'Digite seu e-mail';
   for(const b of valores)b.setAttribute('aria-pressed',+b.dataset.v===n)};
-if(!PIX.chave.trim()){$('pixnome').textContent='LivePix';$('pixnome').nextElementSibling.textContent='Mande um apoio'}
-$('pixpara').textContent=PIX.nome;
+const falhas={429:'Muitas tentativas. Espere um minuto',400:'Confira o valor e o e-mail'};
+// Pergunta ao servidor a cada 5 segundos se o Pix caiu, por até 15 minutos
+const conferir=async()=>{clearTimeout(relogio);if(!pedido)return;const id=pedido;
+  if($('pix').open&&!document.hidden){
+    try{const r=await fetch('/api/pix/'+encodeURIComponent(id),{cache:'no-store'});const d=r.ok?await r.json():{};
+      if(id!==pedido)return;
+      if(d.situacao==='pago'){pedido='';etapa('pixok');return}
+      if(d.situacao==='encerrado'){pedido='';$('pixespera').textContent='Este código venceu. Gere outro';return}
+    }catch{}
+    if(id!==pedido)return}
+  if(Date.now()>fim){$('pixespera').textContent='Se você já pagou, está tudo certo. Pode fechar';return}
+  relogio=setTimeout(conferir,5000)};
+const novo=()=>{pedido='';clearTimeout(relogio);etapa('pixform');atualizar()};
 for(const b of valores)b.addEventListener('click',()=>{$('pixvalor').value=b.dataset.v+',00';atualizar()});
-$('pixvalor').addEventListener('input',atualizar);
-$('pixvalor').addEventListener('keydown',e=>{if(e.key==='Enter')$('pixcopiar').click()});
-$('pixcopiar').addEventListener('click',async()=>{const n=lerValor($('pixvalor').value);if(!n)return;
-  $('pixcodigo').value=codigoPix(n);$('pixpronto').hidden=false;
+for(const c of['pixvalor','pixemail']){$(c).addEventListener('input',atualizar);$(c).addEventListener('keydown',e=>{if(e.key==='Enter')$('pixgerar').click()})}
+$('pixgerar').addEventListener('click',async()=>{const n=lerValor($('pixvalor').value);if(!n||!emailOk())return;
+  $('pixgerar').disabled=true;$('pixgerar').textContent='Gerando o código...';$('pixerro').hidden=true;
+  try{const r=await fetch('/api/pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:n,email:$('pixemail').value.trim()})});
+    if(!r.ok)throw r.status;const d=await r.json();
+    pedido=d.id;fim=Date.now()+9e5;$('pixcodigo').value=d.codigo;$('pixcopiar').textContent='Copiar código de '+reais(n);$('pixespera').textContent='Aguardando o pagamento';
+    etapa('pixpronto');$('pixcopiar').focus();relogio=setTimeout(conferir,5000);
+  }catch(e){atualizar();$('pixerro').textContent=falhas[e]||'O Pix não funcionou agora. Tente de novo ou use o LivePix.';$('pixerro').hidden=false;if(!falhas[e])$('pixreserva').hidden=false}});
+$('pixcopiar').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('pixcodigo').value);$('pixcopiar').textContent='Código copiado'}
   catch{$('pixcodigo').focus();$('pixcodigo').select();$('pixcopiar').textContent='Selecione e copie o código abaixo'}});
+$('pixoutro').addEventListener('click',novo);
+$('pix').addEventListener('close',()=>{if(!$('pixok').hidden)novo()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pedido&&Date.now()<=fim)conferir()});
+$('pixreserva').href=LINKS.pix;
 $('pixfechar').addEventListener('click',()=>$('pix').close());
 atualizar();
 $('perfil').addEventListener('click',()=>{clearTimeout(intro);const on=document.body.classList.toggle('aceso');$('perfil').setAttribute('aria-pressed',on)});

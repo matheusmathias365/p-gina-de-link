@@ -2,7 +2,7 @@
 
 Página única para a bio das redes sociais, com visual de capa de revista: retrato em preto e branco, nome gigante atrás da foto e uma luz vermelha que acompanha o dedo.
 
-É um site estático, em HTML, CSS e JavaScript puros. Não usa framework, não precisa de build e pesa cerca de 160 KB com as imagens.
+A página é HTML, CSS e JavaScript puros, sem framework e sem build, e pesa cerca de 165 KB com as imagens. O Pix usa duas funções do Netlify que conversam com o Mercado Pago.
 
 ## O que a página faz
 
@@ -10,7 +10,7 @@ Página única para a bio das redes sociais, com visual de capa de revista: retr
 - **Luz interativa:** passar o dedo ou o mouse no retrato acende a cor naquele ponto.
 - **Foto de perfil:** um toque acende a luz no retrato inteiro, outro apaga.
 - **Botões de vidro:** Instagram, WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e Enviar Pix.
-- **Enviar Pix:** a pessoa escolhe o valor e copia o código Pix copia e cola, montado na própria página.
+- **Enviar Pix:** a pessoa escolhe o valor, copia o código Pix copia e cola e vê "Pix recebido" quando o pagamento cai.
 - **Confirmação de idade:** o botão do Privacy pergunta se a pessoa tem 18 anos ou mais antes de abrir.
 - **Copiar link:** o botão no canto superior direito copia o endereço da página.
 - **Acessibilidade:** respeita as opções do aparelho para reduzir movimento, reduzir transparência e aumentar contraste.
@@ -19,14 +19,18 @@ Página única para a bio das redes sociais, com visual de capa de revista: retr
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | A página inteira: estrutura, estilos e código |
-| `recorte.webp` | Retrato recortado, usado no fundo |
-| `perfil.jpg` | Foto do círculo de perfil e ícone da aba |
+| `public/index.html` | A página inteira: estrutura, estilos e código |
+| `public/recorte.webp` | Retrato recortado, usado no fundo |
+| `public/perfil.jpg` | Foto do círculo de perfil e ícone da aba |
+| `netlify/functions/pix-criar.mjs` | Cria a cobrança Pix no Mercado Pago |
+| `netlify/functions/pix-status.mjs` | Informa se o Pix foi pago |
+| `tests/pix.test.mjs` | Testes das duas funções |
+| `.mcp.json` | Conecta o Claude Code ao MCP do Mercado Pago |
 | `netlify.toml` | Publicação no Netlify e cabeçalhos de segurança |
 
 ## Como trocar os links
 
-No fim do `index.html`, procure por `const LINKS` e edite o endereço entre as aspas:
+No fim do `public/index.html`, procure por `const LINKS` e edite o endereço entre as aspas:
 
 ```js
 const LINKS = {
@@ -41,16 +45,29 @@ Os textos dos botões ficam no mesmo arquivo, dentro de `<nav aria-label="Links"
 
 ## Como ativar o Pix
 
-No `index.html`, procure por `const PIX` e cole sua chave em `chave`. Prefira uma **chave aleatória**, criada no app do banco ou do Mercado Pago, porque ela não mostra CPF, telefone nem e-mail.
+1. Em [Mercado Pago Developers](https://www.mercadopago.com.br/developers/panel/app), crie uma aplicação para Checkout Transparente com a API Orders.
+2. No Netlify, abra as variáveis de ambiente do projeto e crie `MP_ACCESS_TOKEN`, marcada como secreta:
+   - em **Deploy Previews**, use o Access Token de **teste**;
+   - em **Production**, use o Access Token de **produção**.
+3. Publique de novo, porque a variável só vale a partir da próxima publicação.
 
-- Enquanto a chave estiver vazia, o botão abre o LivePix.
-- A chave Pix fica visível no código da página. Isso é normal, porque ela só serve para receber.
-- Nunca coloque senha, Access Token ou qualquer credencial do Mercado Pago neste repositório.
-- A página não sabe se o Pix foi pago. Confira o recebimento no app.
+O Access Token nunca entra neste repositório nem na página. Se ele vazar, gere outro no painel do Mercado Pago.
+
+O valor vai de R$ 1 a R$ 5.000. Para mudar, ajuste `MIN` e `MAX` em `pix-criar.mjs` e a função `lerValor` em `public/index.html`.
+
+Se o Mercado Pago falhar, a página oferece o LivePix.
+
+## Testes
+
+Precisa do Node.js 20 ou mais novo:
+
+```bash
+node --test tests/pix.test.mjs
+```
 
 ## Como ver no computador
 
-Baixe o repositório e abra o `index.html` no navegador. Não precisa instalar nada.
+Baixe o repositório e abra o `public/index.html` no navegador. Não precisa instalar nada. O Pix só funciona no Netlify, porque depende das funções.
 
 ## Como publicar
 
@@ -62,7 +79,9 @@ Depois de conectado, cada envio para a `main` atualiza o site automaticamente.
 
 ## Segurança
 
-O `netlify.toml` define uma Content Security Policy que só permite imagens do próprio site e bloqueia recursos externos. Ele também impede que a página seja aberta dentro de outros sites. A página não tem formulários, cookies nem rastreadores.
+O `netlify.toml` define uma Content Security Policy que só permite imagens e conexões do próprio site e bloqueia recursos externos. Ele também impede que a página seja aberta dentro de outros sites. A página não usa cookies nem rastreadores.
+
+As funções do Pix validam valor e e-mail, recusam pedidos de outros sites, limitam tentativas por IP e não registram dados de quem paga. O e-mail vai para o Mercado Pago, que exige esse dado, e não fica guardado aqui.
 
 Se um dia você adicionar fontes, scripts ou imagens de outro endereço, libere esse endereço na política, senão o navegador vai bloquear.
 
