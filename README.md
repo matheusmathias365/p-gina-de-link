@@ -9,7 +9,8 @@ Página única para a bio das redes sociais, com visual de capa de revista: retr
 - **Entrada animada:** a luz desenha o contorno do retrato, o nome sobe e os botões aparecem um por um, em cerca de 2 segundos.
 - **Luz interativa:** passar o dedo ou o mouse no retrato acende a cor naquele ponto.
 - **Foto de perfil:** um toque acende a luz no retrato inteiro, outro apaga.
-- **Botões de vidro:** Instagram, WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e LivePix.
+- **Botões de vidro:** Instagram, WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e Enviar Pix.
+- **Enviar Pix:** a pessoa escolhe o valor e copia o código Pix copia e cola, montado na própria página.
 - **Confirmação de idade:** o botão do Privacy pergunta se a pessoa tem 18 anos ou mais antes de abrir.
 - **Copiar link:** o botão no canto superior direito copia o endereço da página.
 - **Acessibilidade:** respeita as opções do aparelho para reduzir movimento, reduzir transparência e aumentar contraste.
@@ -37,6 +38,15 @@ const LINKS = {
 Se um link ficar vazio (`""`), o botão continua na página e mostra um aviso de que o link ainda vai ser adicionado.
 
 Os textos dos botões ficam no mesmo arquivo, dentro de `<nav aria-label="Links">`.
+
+## Como ativar o Pix
+
+No `index.html`, procure por `const PIX` e cole sua chave em `chave`. Prefira uma **chave aleatória**, criada no app do banco ou do Mercado Pago, porque ela não mostra CPF, telefone nem e-mail.
+
+- Enquanto a chave estiver vazia, o botão abre o LivePix.
+- A chave Pix fica visível no código da página. Isso é normal, porque ela só serve para receber.
+- Nunca coloque senha, Access Token ou qualquer credencial do Mercado Pago neste repositório.
+- A página não sabe se o Pix foi pago. Confira o recebimento no app.
 
 ## Como ver no computador
 

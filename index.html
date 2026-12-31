@@ -82,7 +82,7 @@ nav .pix{background:#000000a6;border-radius:99px;padding:6px}
 <a class="q vidro escuro" data-k="privacy"><span><b>Privacy</b><span class="b"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="s"><small>Exclusivo para<br>maiores de 18</small><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
 <a class="l vidro branco" data-k="academicos"><span class="b k"><svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg></span><span><b>Trabalhos acadêmicos</b><small>Peça seu orçamento</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 <a class="l vidro azul" data-k="telegram"><span><b>Telegram</b><small>Me encontre por lá</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.500L18 7l-6.500 8 6 4.500z"/><path d="M9 13.500V20l3-3.500"/></svg></span></a>
-<a class="l vidro pix" data-k="livepix"><span class="b k"><svg class="i" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z"/></svg></span><span><b>LivePix</b><small>Mande um apoio</small></span><span class="set"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
+<a class="l vidro pix" data-k="pix"><span class="b k"><svg class="i" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z"/></svg></span><span><b id="pixnome">Enviar Pix</b><small>Você escolhe o valor</small></span><span class="set"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
 </nav>
 </main>
 <style>
@@ -91,10 +91,28 @@ dialog::backdrop{background:#0006}
 dialog h2{margin:0 8px 6px;font-size:19px;font-weight:600;letter-spacing:-.01em}dialog p{margin:0 8px 20px;font-size:16px;color:#ffffffd9}
 dialog a,dialog button{display:block;width:100%;text-align:center;font-weight:600;padding:13px;border-radius:99px;background:#0a72e8;color:#fff}
 dialog button{background:#ffffff26;margin-top:8px}
+#pix{width:min(398px,calc(100% - 24px));padding:22px 18px 18px}
+#pix h2{font-size:22px;margin:0 44px 4px 4px}#pix p{margin:0 4px 16px;font-size:15px}
+#pix .x{position:absolute;top:16px;right:16px;width:44px;height:44px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%}
+.valores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pix .valores button{margin:0;padding:12px 0;font-size:16px}#pix .valores [aria-pressed=true]{background:#fff;color:#111}
+.campo{display:flex;align-items:center;gap:8px;margin:10px 0 12px;padding:0 18px;border-radius:20px;background:#ffffff1f;font-size:28px;font-weight:600}
+.campo:focus-within{outline:2px solid #fff}
+.campo input{flex:1;width:100%;height:64px;border:0;outline:0;background:none;color:#fff;font:inherit}
+.campo input::placeholder{color:#ffffff80}
+#pix #pixcopiar{margin:0;background:#c42a14}#pixcopiar:disabled{opacity:.45;cursor:default}
+#pixpronto{margin-top:14px}#pixpronto textarea{display:block;width:100%;height:76px;resize:none;border:0;border-radius:16px;padding:12px;background:#0006;color:#ffffffd9;font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+#pix #pixpronto p{margin:0 4px 10px}
 #aviso{position:fixed;left:50%;top:20px;translate:-50% 0;background:#fff;color:#111;font-size:15px;font-weight:600;padding:13px 20px;border-radius:99px;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 #aviso.on{opacity:1;transform:none}
 </style>
 <dialog id="idade" aria-labelledby="t18"><h2 id="t18">Conteúdo para maiores de 18</h2><p>Você confirma que tem 18 anos ou mais?</p><a id="sim" target="_blank" rel="noopener">Tenho 18 ou mais</a><button id="nao">Voltar</button></dialog>
+<dialog id="pix" aria-labelledby="tpix"><h2 id="tpix">Enviar Pix</h2><button class="x" id="pixfechar" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<p>Para <span id="pixpara"></span></p>
+<div class="valores"><button data-v="10">R$ 10</button><button data-v="20">R$ 20</button><button data-v="50">R$ 50</button><button data-v="100">R$ 100</button></div>
+<label class="campo"><span>R$</span><input id="pixvalor" inputmode="decimal" autocomplete="off" placeholder="0,00" maxlength="10" aria-label="Valor em reais"></label>
+<button id="pixcopiar" disabled>Digite um valor</button>
+<div id="pixpronto" hidden><p>Agora abra o app do seu banco, escolha <b>Pix copia e cola</b> e cole o código. Confira o nome antes de confirmar.</p><textarea id="pixcodigo" readonly aria-label="Código Pix copia e cola"></textarea></div></dialog>
 <div id="aviso" role="status"></div>
 <script>{
 // ===== SEUS LINKS: para trocar, edite entre as aspas =====
@@ -104,20 +122,51 @@ const LINKS = {
   privacy:    "https://privacy.com.br/profile/Doce_Segred0",
   academicos: "https://wa.me/5512992262582?text=" + encodeURIComponent("Olá! Quero um orçamento para trabalho acadêmico."),
   telegram:   "https://t.me/Doce_Segred0",
-  livepix:    "https://livepix.gg/docezsegred0"
+  pix:        "https://livepix.gg/docezsegred0"  // usado só enquanto a chave Pix abaixo estiver vazia
 };
+// ===== SEU PIX: cole a chave cadastrada no Mercado Pago =====
+// Prefira a chave aleatória: ela não mostra CPF, telefone nem e-mail.
+// Se usar telefone, escreva com +55 e DDD. Nunca coloque senha ou token aqui.
+const PIX = {
+  chave:  "",
+  nome:   "Matheus Mathias",  // até 25 letras
+  cidade: "Brasil"            // até 15 letras
+};
+// Monta o "Pix copia e cola" no padrão BR Code do Banco Central
+const semAcento=(t,n)=>t.normalize('NFD').replace(/[^\x20-\x7e]/g,'').slice(0,n).trim();
+const bloco=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+const crc16=t=>{let c=0xffff;for(const ch of t){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xffff}return c.toString(16).toUpperCase().padStart(4,'0')};
+const codigoPix=valor=>{const t=bloco('00','01')+bloco('26',bloco('00','br.gov.bcb.pix')+bloco('01',PIX.chave.trim()))+bloco('52','0000')+bloco('53','986')+bloco('54',valor.toFixed(2))+bloco('58','BR')+bloco('59',semAcento(PIX.nome,25))+bloco('60',semAcento(PIX.cidade,15))+bloco('62',bloco('05','***'))+'6304';return t+crc16(t)};
+// aceita 10 | 10,5 | 10.50 | 1.234,56
+const lerValor=t=>{t=t.replace(/[^\d.,]/g,'');t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\D|$))/g,'');const n=/^\d+(\.\d{0,2})?$/.test(t)?Number(t):0;return n>=.01&&n<=99999?n:0};
 const $=i=>document.getElementById(i);let tm;
 const avisar=t=>{$('aviso').textContent=t;$('aviso').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('aviso').classList.remove('on'),2400)};
 for(const a of document.querySelectorAll('[data-k]')){
   const k=a.dataset.k,u=LINKS[k];
   a.href=u||'#';if(u){a.target='_blank';a.rel='noopener'}
   a.addEventListener('click',e=>{
+    if(k==='pix'&&PIX.chave.trim()){e.preventDefault();$('pix').showModal();return}
     if(k==='privacy'){e.preventDefault();$('idade').showModal();return}
     if(!u){e.preventDefault();avisar('Este link ainda vai ser adicionado')}
   });
 }
 $('sim').href=LINKS.privacy||'#';
 $('sim').addEventListener('click',e=>{$('idade').close();if(!LINKS.privacy){e.preventDefault();avisar('Este link ainda vai ser adicionado')}});
+const reais=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const valores=document.querySelectorAll('.valores button');
+const atualizar=()=>{const n=lerValor($('pixvalor').value);$('pixcopiar').disabled=!n;$('pixcopiar').textContent=n?'Copiar código de '+reais(n):'Digite um valor';$('pixpronto').hidden=true;
+  for(const b of valores)b.setAttribute('aria-pressed',+b.dataset.v===n)};
+if(!PIX.chave.trim()){$('pixnome').textContent='LivePix';$('pixnome').nextElementSibling.textContent='Mande um apoio'}
+$('pixpara').textContent=PIX.nome;
+for(const b of valores)b.addEventListener('click',()=>{$('pixvalor').value=b.dataset.v+',00';atualizar()});
+$('pixvalor').addEventListener('input',atualizar);
+$('pixvalor').addEventListener('keydown',e=>{if(e.key==='Enter')$('pixcopiar').click()});
+$('pixcopiar').addEventListener('click',async()=>{const n=lerValor($('pixvalor').value);if(!n)return;
+  $('pixcodigo').value=codigoPix(n);$('pixpronto').hidden=false;
+  try{await navigator.clipboard.writeText($('pixcodigo').value);$('pixcopiar').textContent='Código copiado'}
+  catch{$('pixcodigo').focus();$('pixcodigo').select();$('pixcopiar').textContent='Selecione e copie o código abaixo'}});
+$('pixfechar').addEventListener('click',()=>$('pix').close());
+atualizar();
 $('perfil').addEventListener('click',()=>{clearTimeout(intro);const on=document.body.classList.toggle('aceso');$('perfil').setAttribute('aria-pressed',on)});
 const corpo=document.body,capa=document.querySelector('.capa'),luz=document.querySelector('.luz');
 let intro=setTimeout(()=>corpo.classList.remove('aceso'),1500);
