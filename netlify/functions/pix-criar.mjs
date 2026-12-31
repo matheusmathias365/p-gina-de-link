@@ -13,6 +13,10 @@ export default async (req, context) => {
   // O código mostra em qual ambiente do Netlify a variável está faltando
   if (!token) return json({ erro: 'nao_configurado', codigo: `sem_token_${context?.deploy?.context ?? 'desconhecido'}` }, 503);
 
+  // Aponta troca de credencial sem revelar o valor
+  if (/^APP_USR-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) return json({ erro: 'nao_configurado', codigo: 'colou_public_key' }, 503);
+  if (!/^(APP_USR|TEST)-\S+$/.test(token)) return json({ erro: 'nao_configurado', codigo: 'nao_e_access_token' }, 503);
+
   let corpo;
   try {
     const texto = await req.text();

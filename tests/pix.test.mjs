@@ -5,7 +5,7 @@ import status from '../netlify/functions/pix-status.mjs';
 
 let token, chamadas, resposta;
 beforeEach(() => {
-  token = 'token-de-mentira'; chamadas = [];
+  token = 'APP_USR-1-2-abc-3'; chamadas = [];
   resposta = [201, { id: 'ORD01TESTE000000', transactions: { payments: [{ payment_method: { qr_code: 'CODIGO' } }] } }];
   globalThis.Netlify = { env: { get: () => token } };
   globalThis.fetch = async (url, op) => { chamadas.push({ url, ...op }); return Response.json(resposta[1], { status: resposta[0] }); };
@@ -50,6 +50,13 @@ test('sem token informa o ambiente, e espaços no token são ignorados', async (
   token = '';
   const r = await criar(new Request('https://x/api/pix', { method: 'POST', body: JSON.stringify(bom) }), { deploy: { context: 'production' } });
   assert.equal((await r.json()).codigo, 'sem_token_production');
-  token = ' abc \n'; await post(bom);
-  assert.equal(chamadas[0].headers.Authorization, 'Bearer abc');
+  token = ' APP_USR-1-2-abc-3 \n'; await post(bom);
+  assert.equal(chamadas[0].headers.Authorization, 'Bearer APP_USR-1-2-abc-3');
+});
+test('credencial trocada é apontada sem chamar a API nem revelar o valor', async () => {
+  for (const [t, codigo] of [['APP_USR-00000000-0000-0000-0000-000000000000', 'colou_public_key'], ['a1b2c3d4e5', 'nao_e_access_token'], ['Bearer APP_USR-1-2-abc-3', 'nao_e_access_token']]) {
+    token = t;
+    assert.deepEqual(await (await post(bom)).json(), { erro: 'nao_configurado', codigo });
+  }
+  assert.equal(chamadas.length, 0);
 });
