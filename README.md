@@ -9,7 +9,7 @@ A página é HTML, CSS e JavaScript puros, sem framework e sem build, e pesa cer
 - **Entrada animada:** a luz desenha o contorno do retrato, o nome sobe e os botões aparecem um por um, em cerca de 2 segundos.
 - **Luz interativa:** passar o dedo ou o mouse no retrato acende a cor naquele ponto.
 - **Foto de perfil:** um toque acende a luz no retrato inteiro, outro apaga.
-- **Botões de vidro:** Airbnb, Instagram, WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e Enviar Pix.
+- **Botões de vidro:** Airbnb, Instagram, Perguntas anônimas (NGL), WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e Enviar Pix.
 - **Enviar Pix:** a pessoa escolhe o valor, copia o código Pix copia e cola e vê "Pix recebido" quando o pagamento cai.
 - **Confirmação de idade:** o botão do Privacy pergunta se a pessoa tem 18 anos ou mais antes de abrir.
 - **Copiar link:** o botão no canto superior direito copia o endereço da página.
