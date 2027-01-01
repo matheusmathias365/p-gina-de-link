@@ -24,7 +24,12 @@ A página é HTML, CSS e JavaScript puros, sem framework e sem build, e pesa cer
 | `public/perfil.jpg` | Foto do círculo de perfil e ícone da aba |
 | `netlify/functions/pix-criar.mjs` | Cria a cobrança Pix no Mercado Pago |
 | `netlify/functions/pix-status.mjs` | Informa se o Pix foi pago |
-| `tests/pix.test.mjs` | Testes das duas funções |
+| `tests/pix.test.mjs` | Testes do Pix |
+| `public/perguntas/` | Página para mandar pergunta anônima |
+| `public/caixa/` | Caixa de entrada, com senha, e gerador de story |
+| `netlify/functions/pergunta-enviar.mjs` | Recebe e guarda a pergunta |
+| `netlify/functions/caixa-entrar.mjs`, `caixa.mjs` | Entrada com senha, lista, marca e apaga |
+| `tests/perguntas.test.mjs` | Testes das perguntas |
 | `.mcp.json` | Conecta o Claude Code ao MCP do Mercado Pago |
 | `netlify.toml` | Publicação no Netlify e cabeçalhos de segurança |
 
@@ -65,12 +70,26 @@ Se der erro, a página mostra um código:
 | começa com `401` | Token errado, incompleto ou de outro ambiente. Copie de novo |
 | começa com `403` | A aplicação não tem permissão ou a conta tem restrição. Veja no painel do Mercado Pago |
 
+## Perguntas anônimas
+
+Um sistema próprio, no lugar do NGL. **Ele nunca cria pergunta:** só aparece na caixa o que alguém escreveu e enviou.
+
+- `/perguntas/`: link para divulgar.
+- `/caixa/`: onde o dono lê, responde e gera a imagem do story.
+
+Para ativar a caixa, crie no Netlify a variável `CAIXA_SENHA`, secreta, com pelo menos 10 caracteres, e publique de novo. Trocar a senha encerra as sessões abertas.
+
+Guarda só o texto, a hora e se foi respondida, no Netlify Blobs. Não guarda nome, e-mail, IP nem aparelho. O Netlify, como qualquer hospedagem, vê o IP para entregar a página e limitar abuso, mas ele não chega à caixa. As prévias usam uma caixa separada.
+
+Proteções: limite de envios por IP, bloqueio de links, campo contra robôs, sessão de 12 horas em cookie que o código da página não lê.
+
 ## Testes
 
 Precisa do Node.js 20 ou mais novo:
 
 ```bash
-node --test tests/pix.test.mjs
+npm install
+npm test
 ```
 
 ## Como ver no computador

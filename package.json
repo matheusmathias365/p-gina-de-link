@@ -1,0 +1,10 @@
+{
+  "name": "pagina-de-links",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/pix.test.mjs tests/perguntas.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
