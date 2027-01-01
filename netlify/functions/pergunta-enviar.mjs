@@ -1,5 +1,6 @@
 // POST /api/perguntas  { texto, tipo }
-// Guarda só o texto, a hora e se é pergunta ou confissão. Não guarda nome, e-mail, IP nem aparelho.
+// Guarda só o texto, a hora e o tema. Não guarda nome, e-mail, IP nem aparelho.
+import { TEMAS } from '../../public/temas.js';
 import { abrirCaixa, json, lerCorpo, outroSite } from '../lib/caixa.mjs';
 
 const MAX = 300;
@@ -21,7 +22,7 @@ export default async (req, context) => {
   const agora = Date.now();
   const chave = `${agora}-${crypto.randomUUID()}`;
   try {
-    await abrirCaixa(context).setJSON(chave, { texto, tipo: corpo.tipo === 'confissao' ? 'confissao' : 'pergunta', em: agora, respondida: false });
+    await abrirCaixa(context).setJSON(chave, { texto, tipo: typeof corpo.tipo === 'string' && Object.hasOwn(TEMAS, corpo.tipo) ? corpo.tipo : 'pergunta', em: agora, respondida: false });
     return json({ ok: true });
   } catch (e) {
     console.error('falha ao guardar pergunta', e.name);

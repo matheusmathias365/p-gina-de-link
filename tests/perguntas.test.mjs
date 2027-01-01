@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BlobsServer } from '@netlify/blobs/server';
+import { TEMAS } from '../public/temas.js';
 import enviar from '../netlify/functions/pergunta-enviar.mjs';
 import entrar from '../netlify/functions/caixa-entrar.mjs';
 import caixa from '../netlify/functions/caixa.mjs';
@@ -46,10 +47,13 @@ test('caixa começa vazia, recebe, marca e apaga', async () => {
 });
 test('guarda o tipo, e tipo desconhecido vira pergunta', async () => {
   const [, ck] = await login();
-  await manda({ texto: 'foi eu que comi', tipo: 'confissao' }); await manda({ texto: 'tudo bem?', tipo: '<b>' });
+  await manda({ texto: 'foi eu que comi', tipo: 'confissao' }); await manda({ texto: 'tudo bem?', tipo: '<b>' }); await manda({ texto: 'treta', tipo: 'tribunal' }); await manda({ texto: 'x y', tipo: 'constructor' });
   const d = await (await usa('GET', undefined, ck)).json();
-  assert.deepEqual(d.perguntas.map((p) => p.tipo).sort(), ['confissao', 'pergunta']);
+  assert.deepEqual(d.perguntas.map((p) => p.tipo).sort(), ['confissao', 'pergunta', 'pergunta', 'tribunal']);
   for (const p of d.perguntas) await usa('DELETE', { id: p.id }, ck);
+});
+test('todo tema tem o necessário e cabe na faixa', () => {
+  for (const [id, t] of Object.entries(TEMAS)) { for (const c of ['nome', 'faixa', 'titulo', 'sub', 'dica', 'papel']) assert.ok(t[c], id + ' sem ' + c); assert.ok(t.faixa.length <= 15, id); }
 });
 test('sem sessão ninguém lê, marca nem apaga', async () => {
   const falso = `caixa=${Date.now() + 1e6}.${'a'.repeat(64)}`;
