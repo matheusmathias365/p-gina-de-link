@@ -37,7 +37,7 @@ dialog canvas{display:block;width:min(210px,60%);margin:14px auto;border-radius:
 <section id="porta" hidden><h1>Minha caixa</h1><form id="login"><input id="usuario" name="username" autocomplete="username" value="matheus" hidden><input id="senha" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button id="entrar">Entrar</button></form><p class="erro" id="erro" role="alert" hidden></p></section>
 <section id="caixa" hidden><div class="topo"><div><h1>Perguntas</h1><div class="nota" id="resumo" role="status"></div></div><button class="leve" id="atualizar">Atualizar</button></div>
 <div id="lista"></div>
-<div class="vazio" id="vazio" hidden><p>Nenhuma pergunta ainda. Aqui só aparece o que alguém escreveu de verdade.</p><button id="divulgar">Copiar meu link</button></div>
+<div class="vazio" id="vazio" hidden><p>Silêncio total por aqui. Aqui só entra pergunta de gente de verdade, então bora divulgar.</p><button id="divulgar">Copiar meu link</button></div>
 <button class="leve" id="sair">Sair</button></section>
 </main>
 <dialog id="story" aria-labelledby="ts"><h2 id="ts">Responder no story</h2><textarea id="resposta" maxlength="260" placeholder="Escreva sua resposta" aria-label="Sua resposta"></textarea><canvas id="tela" width="1080" height="1920" role="img" aria-label="Prévia do story"></canvas><button id="salvar">Salvar imagem</button><button class="leve" id="fechar">Fechar</button></dialog>
@@ -51,7 +51,7 @@ const porta=()=>{$('caixa').hidden=true;$('porta').hidden=false;if($('story').op
 const botao=(t,c,f)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.addEventListener('click',()=>f(b));return b};
 const falhou=e=>{if(e.s===401)porta();else $('resumo').textContent='Não deu certo agora. Toque em Atualizar.'};
 const carregar=async()=>{$('atualizar').disabled=true;try{const d=await api('/api/caixa');$('porta').hidden=true;$('caixa').hidden=false;
-  const novas=d.perguntas.filter(p=>!p.respondida).length;$('resumo').textContent=d.total?`${novas} para responder`+(d.total>100?', mostrando as 100 mais recentes':''):'';
+  const novas=d.perguntas.filter(p=>!p.respondida).length;$('resumo').textContent=d.total?(novas?`${novas} ${novas>1?'curiosos esperando':'curioso esperando'}`:'Tudo respondido')+(d.total>100?', mostrando as 100 mais recentes':''):'';
   $('vazio').hidden=d.total>0;$('lista').replaceChildren(...d.perguntas.map(p=>{const a=document.createElement('article'),t=document.createElement('p'),h=document.createElement('time'),c=document.createElement('div');
     if(p.respondida)a.className='r';t.textContent=p.texto;h.textContent=quando(p.em)+(p.respondida?', respondida':'');c.className='ac';
     c.append(botao('Responder','',()=>abrir(p)),botao(p.respondida?'Reabrir':'Respondi','leve',async b=>{b.disabled=true;try{await api('/api/caixa','PATCH',{id:p.id,respondida:!p.respondida});await carregar()}catch(e){b.disabled=false;falhou(e)}}),
