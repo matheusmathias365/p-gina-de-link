@@ -9,7 +9,7 @@ A página é HTML, CSS e JavaScript puros, sem framework e sem build, e pesa cer
 - **Entrada animada:** a luz desenha o contorno do retrato, o nome sobe e os botões aparecem um por um, em cerca de 2 segundos.
 - **Luz interativa:** passar o dedo ou o mouse no retrato acende a cor naquele ponto.
 - **Foto de perfil:** um toque acende a luz no retrato inteiro, outro apaga.
-- **Botões de vidro:** Airbnb, Instagram, Perguntas anônimas (NGL), WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e Enviar Pix.
+- **Botões de vidro:** Airbnb, Instagram, Perguntas e confissões, WhatsApp, Privacy, Trabalhos acadêmicos, Telegram e Enviar Pix.
 - **Enviar Pix:** a pessoa escolhe o valor, copia o código Pix copia e cola e vê "Pix recebido" quando o pagamento cai.
 - **Confirmação de idade:** o botão do Privacy pergunta se a pessoa tem 18 anos ou mais antes de abrir.
 - **Copiar link:** o botão no canto superior direito copia o endereço da página.
@@ -74,12 +74,14 @@ Se der erro, a página mostra um código:
 
 Um sistema próprio, no lugar do NGL. **Ele nunca cria pergunta:** só aparece na caixa o que alguém escreveu e enviou.
 
-- `/perguntas/`: link para divulgar.
+- `/perguntas/` e `/confissoes/`: links para divulgar. É a mesma página, cada uma já abre no modo certo.
 - `/caixa/`: onde o dono lê, responde e gera a imagem do story.
 
 Para ativar a caixa, crie no Netlify a variável `CAIXA_SENHA`, secreta, com pelo menos 10 caracteres, e publique de novo. Trocar a senha encerra as sessões abertas.
 
-Guarda só o texto, a hora e se foi respondida, no Netlify Blobs. Não guarda nome, e-mail, IP nem aparelho. O Netlify, como qualquer hospedagem, vê o IP para entregar a página e limitar abuso, mas ele não chega à caixa. As prévias usam uma caixa separada.
+Se o envio falhar, a página oferece o NGL como reserva.
+
+Guarda só o texto, o tipo, a hora e se foi respondida, no Netlify Blobs. Não guarda nome, e-mail, IP nem aparelho. O Netlify, como qualquer hospedagem, vê o IP para entregar a página e limitar abuso, mas ele não chega à caixa. As prévias usam uma caixa separada.
 
 Proteções: limite de envios por IP, bloqueio de links, campo contra robôs, sessão de 12 horas em cookie que o código da página não lê.
 

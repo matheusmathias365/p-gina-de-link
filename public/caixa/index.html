@@ -27,6 +27,7 @@ main{padding-top:28px}h1{font-size:34px}
 article{border-radius:28px;padding:20px 18px 14px;margin-top:12px;background:#ffffff17;box-shadow:inset 0 0 0 1px #ffffff2b}
 article p{margin:0 2px;font-size:19px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}article time{display:block;margin:8px 2px 14px;font-size:14px;color:#ffffffbf}
 article.r{background:#ffffff0a}article.r p{color:#ffffffbf}
+article span{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:99px;background:#ffffff24;font:600 13px/1.4 Arq,system-ui}article span.c{background:#d5171e}
 .ac{display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px}.ac button{min-height:46px;padding:8px 12px;font-size:15px}
 .vazio{margin-top:28px;text-align:center}.vazio p{margin:8px auto 20px;max-width:330px;color:#ffffffd9}
 #sair{margin-top:28px}
@@ -35,12 +36,12 @@ dialog h2{font:800 24px/1.1 Arq,system-ui;letter-spacing:-.03em;margin:0 4px 12p
 dialog canvas{display:block;width:min(210px,60%);margin:14px auto;border-radius:16px}dialog button{margin-top:8px}
 </style></head><body><main>
 <section id="porta" hidden><h1>Minha caixa</h1><form id="login"><input id="usuario" name="username" autocomplete="username" value="matheus" hidden><input id="senha" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button id="entrar">Entrar</button></form><p class="erro" id="erro" role="alert" hidden></p></section>
-<section id="caixa" hidden><div class="topo"><div><h1>Perguntas</h1><div class="nota" id="resumo" role="status"></div></div><button class="leve" id="atualizar">Atualizar</button></div>
+<section id="caixa" hidden><div class="topo"><div><h1>Minha caixa</h1><div class="nota" id="resumo" role="status"></div></div><button class="leve" id="atualizar">Atualizar</button></div>
 <div id="lista"></div>
-<div class="vazio" id="vazio" hidden><p>Silêncio total por aqui. Aqui só entra pergunta de gente de verdade, então bora divulgar.</p><button id="divulgar">Copiar meu link</button></div>
+<div class="vazio" id="vazio" hidden><p>Silêncio total por aqui. Aqui só entra mensagem de gente de verdade, então bora divulgar.</p><button id="divulgar">Copiar meu link</button></div>
 <button class="leve" id="sair">Sair</button></section>
 </main>
-<dialog id="story" aria-labelledby="ts"><h2 id="ts">Responder no story</h2><textarea id="resposta" maxlength="260" placeholder="Escreva sua resposta" aria-label="Sua resposta"></textarea><canvas id="tela" width="1080" height="1920" role="img" aria-label="Prévia do story"></canvas><button id="salvar">Salvar imagem</button><button class="leve" id="fechar">Fechar</button></dialog>
+<dialog id="story" aria-labelledby="ts"><h2 id="ts">Responder no story</h2><textarea id="resposta" maxlength="180" placeholder="Escreva sua resposta" aria-label="Sua resposta"></textarea><canvas id="tela" width="1080" height="1920" role="img" aria-label="Prévia do story"></canvas><button id="salvar">Salvar imagem</button><button class="leve" id="fechar">Fechar</button></dialog>
 <script>{
 const $=i=>document.getElementById(i);let aberta=null;
 const api=async(u,m='GET',c)=>{const r=await fetch(u,{method:m,cache:'no-store',headers:c?{'Content-Type':'application/json'}:{},body:c&&JSON.stringify(c)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.erro||'falha'),{s:r.status});return d};
@@ -52,11 +53,11 @@ const botao=(t,c,f)=>{const b=document.createElement('button');b.textContent=t;b
 const falhou=e=>{if(e.s===401)porta();else $('resumo').textContent='Não deu certo agora. Toque em Atualizar.'};
 const carregar=async()=>{$('atualizar').disabled=true;try{const d=await api('/api/caixa');$('porta').hidden=true;$('caixa').hidden=false;
   const novas=d.perguntas.filter(p=>!p.respondida).length;$('resumo').textContent=d.total?(novas?`${novas} ${novas>1?'curiosos esperando':'curioso esperando'}`:'Tudo respondido')+(d.total>100?', mostrando as 100 mais recentes':''):'';
-  $('vazio').hidden=d.total>0;$('lista').replaceChildren(...d.perguntas.map(p=>{const a=document.createElement('article'),t=document.createElement('p'),h=document.createElement('time'),c=document.createElement('div');
-    if(p.respondida)a.className='r';t.textContent=p.texto;h.textContent=quando(p.em)+(p.respondida?', respondida':'');c.className='ac';
+  $('vazio').hidden=d.total>0;$('lista').replaceChildren(...d.perguntas.map(p=>{const a=document.createElement('article'),k=document.createElement('span'),t=document.createElement('p'),h=document.createElement('time'),c=document.createElement('div');
+    if(p.respondida)a.className='r';k.textContent=p.tipo==='confissao'?'Confissão':'Pergunta';if(p.tipo==='confissao')k.className='c';t.textContent=p.texto;h.textContent=quando(p.em)+(p.respondida?', respondida':'');c.className='ac';
     c.append(botao('Responder','',()=>abrir(p)),botao(p.respondida?'Reabrir':'Respondi','leve',async b=>{b.disabled=true;try{await api('/api/caixa','PATCH',{id:p.id,respondida:!p.respondida});await carregar()}catch(e){b.disabled=false;falhou(e)}}),
       botao('Apagar','leve',async b=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Apagar mesmo?';setTimeout(()=>{b.dataset.ok='';b.textContent='Apagar'},3000);return}b.disabled=true;try{await api('/api/caixa','DELETE',{id:p.id});await carregar()}catch(e){b.disabled=false;falhou(e)}}));
-    a.append(t,h,c);return a}))
+    a.append(k,t,h,c);return a}))
  }catch(e){if(e.s===401)porta();else{if($('caixa').hidden){porta();erro('A caixa não abriu agora. Tente de novo.')}else falhou(e)}}finally{$('atualizar').disabled=false}};
 $('login').addEventListener('submit',async e=>{e.preventDefault();erro('');$('entrar').disabled=true;try{await api('/api/caixa/entrar','POST',{senha:$('senha').value});$('senha').value='';await carregar()}catch(x){erro(ERROS[x.message]||(x.s===429?'Muitas tentativas. Espere um minuto.':'Não foi possível entrar agora.'))}$('entrar').disabled=false});
 $('atualizar').addEventListener('click',carregar);
@@ -64,11 +65,14 @@ $('sair').addEventListener('click',async()=>{try{await api('/api/caixa/entrar','
 $('divulgar').addEventListener('click',async()=>{const u=location.origin+'/perguntas/';try{await navigator.clipboard.writeText(u);$('divulgar').textContent='Link copiado'}catch{$('divulgar').textContent=u}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('caixa').hidden&&!$('story').open)carregar()});
 // Story pronto: desenha a pergunta e a resposta no modelo
-const fundo=new Image();const pronto=new Promise(r=>{fundo.onload=r});
+const fundos={};const fundo=t=>fundos[t]??=new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete fundos[t];x()};i.src=`modelo-${t}.jpg`});
 const c=$('tela').getContext('2d');
 const linhas=(t,w)=>t.split('\n').flatMap(par=>{const o=[];let l='';for(let p of par.split(' ')){while(c.measureText(p).width>w){let k=p.length;while(k>1&&c.measureText(p.slice(0,k)).width>w)k--;if(l){o.push(l);l=''}o.push(p.slice(0,k));p=p.slice(k)}const j=l?l+' '+p:p;if(c.measureText(j).width>w){o.push(l);l=p}else l=j}o.push(l);return o});
-const escrever=(t,y,h)=>{let f=62,l;do{c.font=`600 ${f}px Arq,sans-serif`;l=linhas(t,856)}while(l.length*f*1.22>h-64&&(f-=2)>18);c.fillStyle='#fff';c.textBaseline='middle';c.textAlign='left';const a=f*1.22,i=y+h/2-(l.length-1)*a/2;l.forEach((x,k)=>c.fillText(x,112,i+k*a))};
-const desenhar=async()=>{if(!fundo.src)fundo.src='modelo.jpg';await Promise.all([pronto,document.fonts.load('600 40px Arq')]);if(!aberta)return;c.drawImage(fundo,0,0,1080,1920);escrever(aberta.texto,458,410);if($('resposta').value.trim())escrever($('resposta').value.trim(),1096,410)};
+const escrever=(t,{x,y,w,h,max,cor,giro=0})=>{c.save();c.translate(540,612);c.rotate(giro);c.translate(-540,-612);let f=max,l;do{c.font=`600 ${f}px Arq,sans-serif`;l=linhas(t,w)}while(l.length*f*1.22>h&&(f-=2)>18);c.fillStyle=cor;c.textBaseline='top';l.forEach((v,k)=>c.fillText(v,x,y+k*f*1.22));c.restore()};
+// Posições do bilhete e do balão no modelo
+const PAPEL={x:110,y:520,w:856,h:310,max:58,cor:'#161212',giro:-2*Math.PI/180},BALAO={x:106,y:1484,w:868,h:180,max:50,cor:'#fff'};
+const desenhar=async()=>{const p=aberta;let f;try{[f]=await Promise.all([fundo(p.tipo==='confissao'?'confissao':'pergunta'),document.fonts.load('600 40px Arq')])}catch{$('salvar').textContent='A arte não carregou. Feche e tente de novo';return}
+  if(p!==aberta)return;c.drawImage(f,0,0,1080,1920);escrever(p.texto,PAPEL);if($('resposta').value.trim())escrever($('resposta').value.trim(),BALAO)};
 const abrir=p=>{aberta=p;$('resposta').value='';$('salvar').textContent='Salvar imagem';$('story').showModal();desenhar()};
 $('resposta').addEventListener('input',desenhar);
 $('fechar').addEventListener('click',()=>$('story').close());

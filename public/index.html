@@ -79,7 +79,7 @@ nav .pix{background:#000000a6;border-radius:99px;padding:6px}
 <nav aria-label="Links">
 <a class="l vidro" data-k="airbnb"><span><b>Airbnb</b><small>Casa com piscina perto da praia</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg></span></a>
 <a class="l vidro" data-k="instagram"><span><b>Instagram</b><small>Fotos, vídeos e novidades</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span></a>
-<a class="l vidro" data-k="ngl"><span><b>Perguntas anônimas</b><small>Pergunte o que quiser no NGL</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.100-1.500 2.400M12 17.500v.01"/><circle cx="12" cy="12" r="9.500"/></svg></span></a>
+<a class="l vidro" data-k="perguntas"><span><b>Perguntas e confissões</b><small>Anônimo de verdade. Manda sem medo</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.100-1.500 2.400M12 17.500v.01"/><circle cx="12" cy="12" r="9.500"/></svg></span></a>
 <a class="q vidro verde" data-k="whatsapp"><span><b>WhatsApp</b><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.400-4A8 8 0 1 1 8.500 19z"/><path d="M9 11h6M9 14h4"/></svg></span></span><span class="s"><small>Fale direto<br>comigo</small><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
 <a class="q vidro escuro" data-k="privacy"><span><b>Privacy</b><span class="b"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="s"><small>Exclusivo para<br>maiores de 18</small><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
 <a class="l vidro branco" data-k="academicos"><span class="b k"><svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg></span><span><b>Trabalhos acadêmicos</b><small>Peça seu orçamento</small></span><span class="b"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
@@ -131,7 +131,7 @@ dialog button{background:#ffffff26;margin-top:8px}
 const LINKS = {
   airbnb:     "https://www.airbnb.com.br/rooms/1836495902207899485",
   instagram:  "https://www.instagram.com/mathiasmfernandes",
-  ngl:        "https://ngl.link/mathiasmfernandes1/pt",
+  perguntas:  "/perguntas/",
   whatsapp:   "https://wa.me/5512992262582",
   privacy:    "https://privacy.com.br/profile/Doce_Segred0",
   academicos: "https://wa.me/5512992262582?text=" + encodeURIComponent("Olá! Quero um orçamento para trabalho acadêmico."),
@@ -143,7 +143,7 @@ const $=i=>document.getElementById(i);let tm;
 const avisar=t=>{$('aviso').textContent=t;$('aviso').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('aviso').classList.remove('on'),2400)};
 for(const a of document.querySelectorAll('[data-k]')){
   const k=a.dataset.k,u=LINKS[k];
-  a.href=u||'#';if(u){a.target='_blank';a.rel='noopener'}
+  a.href=u||'#';if(u&&u[0]!=='/'){a.target='_blank';a.rel='noopener'}
   a.addEventListener('click',e=>{
     if(k==='pix'){e.preventDefault();$('pix').showModal();return}
     if(k==='privacy'){e.preventDefault();$('idade').showModal();return}

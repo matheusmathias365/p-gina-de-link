@@ -18,3 +18,9 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# /confissoes/ abre a mesma página, já no modo confissão
+[[redirects]]
+  from = "/confissoes/*"
+  to = "/perguntas/index.html"
+  status = 200

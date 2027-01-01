@@ -34,7 +34,7 @@ test('caixa começa vazia, recebe, marca e apaga', async () => {
   assert.equal((await manda({ texto: '  Qual foi o melhor dia de 2026?  ' }, { 'x-nf-client-connection-ip': '1.2.3.4', 'user-agent': 'AparelhoX' })).status, 200);
   const d = await (await usa('GET', undefined, ck)).json();
   assert.equal(d.total, 1); assert.equal(d.perguntas[0].texto, 'Qual foi o melhor dia de 2026?');
-  assert.deepEqual(Object.keys(d.perguntas[0]).sort(), ['em', 'id', 'respondida', 'texto']);
+  assert.deepEqual(Object.keys(d.perguntas[0]).sort(), ['em', 'id', 'respondida', 'texto', 'tipo']);
   assert.doesNotMatch(JSON.stringify(d), /1\.2\.3\.4|AparelhoX/);
   const id = d.perguntas[0].id;
   // prévia não enxerga a caixa de produção
@@ -43,6 +43,13 @@ test('caixa começa vazia, recebe, marca e apaga', async () => {
   assert.equal((await (await usa('GET', undefined, ck)).json()).perguntas[0].respondida, true);
   assert.equal((await usa('DELETE', { id }, ck)).status, 200);
   assert.equal((await (await usa('GET', undefined, ck)).json()).total, 0);
+});
+test('guarda o tipo, e tipo desconhecido vira pergunta', async () => {
+  const [, ck] = await login();
+  await manda({ texto: 'foi eu que comi', tipo: 'confissao' }); await manda({ texto: 'tudo bem?', tipo: '<b>' });
+  const d = await (await usa('GET', undefined, ck)).json();
+  assert.deepEqual(d.perguntas.map((p) => p.tipo).sort(), ['confissao', 'pergunta']);
+  for (const p of d.perguntas) await usa('DELETE', { id: p.id }, ck);
 });
 test('sem sessão ninguém lê, marca nem apaga', async () => {
   const falso = `caixa=${Date.now() + 1e6}.${'a'.repeat(64)}`;

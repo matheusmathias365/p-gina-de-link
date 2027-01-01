@@ -32,23 +32,26 @@ textarea::placeholder,input::placeholder{color:#ffffffa6}
 .cx button.gira{animation:gira .45s}@keyframes gira{25%{transform:rotate(-5deg) scale(1.05)}60%{transform:rotate(4deg)}}
 .voa{position:fixed;z-index:9;left:50%;top:62%;font:800 40px/1 Arq,system-ui;pointer-events:none}
 h1{margin-top:-92px;position:relative}h1+p{margin:10px 0 20px}
+.modo{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:99px;background:#ffffff1a}.modo button{min-height:44px;padding:8px;font-size:15px;background:none}.modo [aria-pressed=true]{background:#fff;color:#111}
 .cx{position:relative}.cx textarea{display:block;height:148px;padding-bottom:58px}
 .cx button{position:absolute;left:10px;bottom:10px;width:auto;min-height:44px;padding:8px 16px;font-size:15px}
 .cx span{position:absolute;right:18px;bottom:20px;font-size:14px;color:#ffffffbf;font-variant-numeric:tabular-nums}
 #enviar{margin-top:12px}.mel{position:absolute;left:-9999px}
 .nota{margin:18px 4px 0}#foi{padding-top:4px}#foi p{margin:10px 0 22px}#foi .bt{margin-top:10px}
 </style></head><body><main>
-<div class="capa"><img src="capa.webp" width="1080" height="1000" alt="Retrato do Matheus"><button id="venda" type="button" aria-label="Levantar a venda dos olhos do Matheus"><span>QUEM PERGUNTOU?</span></button><div id="balao" role="status"></div></div>
-<section id="form"><h1>Pergunta<br>sem medo.</h1><p>Vale curiosidade, conselho e aquela que você nunca teve coragem de fazer.</p>
+<div class="capa"><img src="/perguntas/capa.webp" width="1080" height="1000" alt="Retrato do Matheus"><button id="venda" type="button" aria-label="Levantar a venda dos olhos do Matheus"><span>QUEM PERGUNTOU?</span></button><div id="balao" role="status"></div></div>
+<section id="form"><h1 id="tit">Pergunta<br>sem medo.</h1><p id="sub">Vale curiosidade, conselho e aquela que você nunca teve coragem de fazer.</p>
+<div class="modo" role="group" aria-label="O que você quer mandar"><button type="button" id="mp" aria-pressed="true">Pergunta</button><button type="button" id="mc" aria-pressed="false">Confissão</button></div>
 <div class="cx"><textarea id="texto" maxlength="300" placeholder="Manda sem dó" aria-label="Sua pergunta"></textarea><button class="leve" id="ideia" type="button">Me dá uma ideia</button><span id="conta" aria-hidden="true">300</span></div>
 <label class="mel" aria-hidden="true">Site<input id="site" tabindex="-1" autocomplete="off"></label>
-<button id="enviar" disabled>Enviar anônimo</button><p class="erro" id="erro" role="alert" hidden></p>
-<p class="nota">O Matheus recebe só o texto e a hora, sem seu nome, e-mail ou IP. Ele pode publicar a pergunta com a resposta. Não mande dados nem segredos de outras pessoas.</p></section>
+<button id="enviar" disabled>Enviar anônimo</button><p class="erro" id="erro" role="alert" hidden></p><a class="bt leve" id="ngl" style="margin-top:12px" href="https://ngl.link/mathiasmfernandes1/pt" target="_blank" rel="noopener" hidden>Mandar pelo NGL</a>
+<p class="nota">O Matheus recebe só o texto e a hora, sem seu nome, e-mail ou IP. Ele pode publicar com a resposta. Não mande dados nem segredos de outras pessoas.</p></section>
 <section id="foi" hidden><h1 id="foit"></h1><p id="foip"></p><button id="outra">Mandar outra</button><a class="bt leve" href="https://www.instagram.com/mathiasmfernandes" target="_blank" rel="noopener">Ver o Instagram</a></section>
 </main><script>{
 const $=i=>document.getElementById(i);
 // Só sugestões para quem está escrevendo. Nada é enviado sem a pessoa tocar em Enviar
-const IDEIAS=['Qual foi o maior mico da sua vida? Com detalhes.','O que você finge que gosta só por educação?','Qual mentira você conta até hoje?','Se sua vida fosse um filme, qual seria o título?','Você já stalkeou alguém hoje?','Qual comida você defende e ninguém concorda?','Qual foi a mensagem mais errada que você mandou para a pessoa errada?','Qual música você canta escondido?','O que você faria se não tivesse medo?','Qual é a sua meta mais ousada para 2027?','O que quase ninguém sabe sobre você?','Praia cheia ou chuva em casa? Justifique.'];
+const PERG=['Qual foi o maior mico da sua vida? Com detalhes.','O que você finge que gosta só por educação?','Qual mentira você conta até hoje?','Se sua vida fosse um filme, qual seria o título?','Você já stalkeou alguém hoje?','Qual comida você defende e ninguém concorda?','Qual foi a mensagem mais errada que você mandou para a pessoa errada?','Qual música você canta escondido?','O que você faria se não tivesse medo?','Qual é a sua meta mais ousada para 2027?','O que quase ninguém sabe sobre você?','Praia cheia ou chuva em casa? Justifique.'];
+const CONF=['Eu nunca contei, mas...','A maior mentira que já contei foi...','Já fingi estar doente para...','Stalkeei alguém hoje e...','Mandei mensagem para a pessoa errada dizendo...','Tem uma coisa que eu quebrei e coloquei a culpa em...','Eu finjo que gosto de...','O maior mico que já paguei foi...'];
 const ESPIA=['Ei! Sem espiar.','Opa, quase te vi.','Devolve a venda!','Assim perde a graça, né?','Tá curioso ou é fiscal?'];
 const FOI=[['Foi.<br>Ninguém viu.','Nem ele. Agora é só disfarçar e ficar de olho nos stories.'],['Plantou<br>a dúvida.','Ele vai passar o dia tentando adivinhar. Não conta.'],['Crime<br>perfeito.','Sem nome, sem pista. A resposta pode sair nos stories.']];
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,sorte=a=>a[Math.floor(Math.random()*a.length)];
@@ -59,16 +62,21 @@ $('venda').addEventListener('click',()=>{if($('venda').classList.contains('alto'
 const festa=()=>{navigator.vibrate?.([20,40,30]);if(calmo)return;for(let i=0;i<34;i++){const q=document.createElement('span');q.className='voa';q.textContent=i%4?'?':'!';q.style.color=i%3?'#f0242b':'#fff';q.setAttribute('aria-hidden','true');document.body.append(q);
   const x=(Math.random()-.5)*innerWidth*1.1,y=-(.25+Math.random()*.5)*innerHeight,g=(Math.random()-.5)*720,z=.5+Math.random()*1.3;
   q.animate([{transform:'translate(-50%,0) scale(.2)',opacity:1},{transform:`translate(${x}px,${y}px) rotate(${g*.6}deg) scale(${z})`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${x*1.25}px,${innerHeight*.6}px) rotate(${g}deg) scale(${z})`,opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>q.remove()}};
-let n=Math.floor(Math.random()*IDEIAS.length);
-const ver=()=>{const t=$('texto').value.trim();$('conta').textContent=300-$('texto').value.length;$('enviar').disabled=t.length<2;$('erro').hidden=true;faixa(!t?'QUEM PERGUNTOU?':t.length<40?'NÃO TÔ VENDO':t.length<140?'TÔ CURIOSO':'EITA, TEXTÃO')};
+let n=Math.floor(Math.random()*8),conf=false;
+const modo=c=>{conf=c;$('mp').setAttribute('aria-pressed',!c);$('mc').setAttribute('aria-pressed',c);$('tit').innerHTML=(c?'Confessa':'Pergunta')+'<br>sem medo.';
+  $('sub').textContent=c?'Vale segredo, mico e aquilo que você nunca teve coragem de contar.':'Vale curiosidade, conselho e aquela que você nunca teve coragem de fazer.';
+  $('texto').placeholder=c?'Solta o segredo':'Manda sem dó';$('texto').setAttribute('aria-label',c?'Sua confissão':'Sua pergunta');document.title=c?'Confesse ao Matheus':'Pergunte ao Matheus';ver()};
+const ver=()=>{const t=$('texto').value.trim();$('conta').textContent=300-$('texto').value.length;$('enviar').disabled=t.length<2;$('erro').hidden=$('ngl').hidden=true;faixa(!t?(conf?'QUEM CONFESSOU?':'QUEM PERGUNTOU?'):t.length<40?'NÃO TÔ VENDO':t.length<140?(conf?'TÔ PASSADO':'TÔ CURIOSO'):'EITA, TEXTÃO')};
 const ERROS={link:'Não dá para mandar links. Tire o endereço e tente de novo.',tamanho:'Escreva entre 2 e 300 letras.',429:'Você mandou várias seguidas. Espere um minuto.'};
 $('texto').addEventListener('input',ver);
-$('ideia').addEventListener('click',()=>{n=(n+1)%IDEIAS.length;$('texto').value=IDEIAS[n];ver();const b=$('ideia');b.classList.remove('gira');void b.offsetWidth;b.classList.add('gira')});
+$('ideia').addEventListener('click',()=>{const L=conf?CONF:PERG;n=(n+1)%L.length;$('texto').value=L[n];ver();if(conf){$('texto').focus();$('texto').setSelectionRange(L[n].length,L[n].length)}const b=$('ideia');b.classList.remove('gira');void b.offsetWidth;b.classList.add('gira')});
 $('enviar').addEventListener('click',async()=>{$('enviar').disabled=true;$('enviar').textContent='Enviando...';
-  try{const r=await fetch('/api/perguntas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:$('texto').value,site:$('site').value})});
+  try{const r=await fetch('/api/perguntas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:$('texto').value,tipo:conf?'confissao':'pergunta',site:$('site').value})});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw ERROS[d.erro]||ERROS[r.status]||'';
     const [ti,tx]=sorte(FOI);$('foit').innerHTML=ti;$('foip').textContent=tx;$('texto').value='';faixa('EU NÃO VI NADA');festa();$('form').hidden=true;$('foi').hidden=false;$('outra').focus({preventScroll:true})
-  }catch(e){ver();$('erro').textContent=typeof e==='string'&&e?e:'Não foi possível enviar agora. Seu texto continua aqui, tente de novo.';$('erro').hidden=false}
+  }catch(e){ver();$('erro').textContent=typeof e==='string'&&e?e:'Não foi possível enviar agora. Seu texto continua aqui, tente de novo.';$('erro').hidden=false;$('ngl').hidden=typeof e==='string'&&!!e}
   $('enviar').textContent='Enviar anônimo';if(!$('form').hidden)$('enviar').disabled=$('texto').value.trim().length<2});
+$('mp').addEventListener('click',()=>modo(false));$('mc').addEventListener('click',()=>modo(true));
+if(location.pathname.startsWith('/confissoes'))modo(true);
 $('outra').addEventListener('click',()=>{$('foi').hidden=true;$('form').hidden=false;ver();$('texto').focus()});
 }</script></body></html>
