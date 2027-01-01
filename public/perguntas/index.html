@@ -50,7 +50,10 @@ sem medo.</h1><p id="sub">Vale curiosidade, conselho e aquela que você nunca te
 <p class="nota">O Matheus recebe só o texto e a hora, sem seu nome, e-mail ou IP. Ele pode publicar com a resposta. Não mande dados nem segredos de outras pessoas.</p></section>
 <section id="foi" hidden><h1 id="foit"></h1><p id="foip"></p><button id="outra">Mandar outra</button><a class="bt leve" href="https://www.instagram.com/mathiasmfernandes" target="_blank" rel="noopener">Ver o Instagram</a></section>
 <a class="dono" href="/caixa/" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Área do Matheus</a>
-</main><script type="module">import{TEMAS,tema}from'/temas.js';{
+</main><script type="module">
+// Tira do endereço os códigos de rastreio que o Instagram e outros apps colam
+{const u=new URL(location.href),n=u.searchParams.size;for(const k of[...u.searchParams.keys()])if(/^(utm_|fbclid|igsh|gclid)/.test(k))u.searchParams.delete(k);if(u.searchParams.size!==n)history.replaceState(history.state,'',u)}
+import{TEMAS,tema}from'/temas.js';{
 const $=i=>document.getElementById(i);
 // Só sugestões para quem está escrevendo. Nada é enviado sem a pessoa tocar em Enviar
 const PERG=['Qual foi o maior mico da sua vida? Com detalhes.','O que você finge que gosta só por educação?','Qual mentira você conta até hoje?','Se sua vida fosse um filme, qual seria o título?','Você já stalkeou alguém hoje?','Qual comida você defende e ninguém concorda?','Qual foi a mensagem mais errada que você mandou para a pessoa errada?','Qual música você canta escondido?','O que você faria se não tivesse medo?','Qual é a sua meta mais ousada para 2027?','O que quase ninguém sabe sobre você?','Praia cheia ou chuva em casa? Justifique.'];

@@ -128,7 +128,10 @@ dialog button{background:#ffffff26;margin-top:8px}
 <div id="pixpronto" hidden><button id="pixcopiar">Copiar código Pix</button><p>Agora abra o app do seu banco, escolha <b>Pix copia e cola</b> e cole o código. Confira o nome antes de confirmar.</p><textarea id="pixcodigo" readonly aria-label="Código Pix copia e cola"></textarea><p id="pixespera" role="status">Aguardando o pagamento</p><button id="pixoutro">Mudar o valor</button></div>
 <div id="pixok" role="status" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg><h3>Pix recebido</h3><p>Valeu pelo apoio!</p></div></dialog>
 <div id="aviso" role="status"></div>
-<script>{
+<script>
+// Tira do endereço os códigos de rastreio que o Instagram e outros apps colam
+{const u=new URL(location.href),n=u.searchParams.size;for(const k of[...u.searchParams.keys()])if(/^(utm_|fbclid|igsh|gclid)/.test(k))u.searchParams.delete(k);if(u.searchParams.size!==n)history.replaceState(history.state,'',u)}
+{
 // ===== SEUS LINKS: para trocar, edite entre as aspas =====
 const LINKS = {
   airbnb:     "https://www.airbnb.com.br/rooms/1836495902207899485",

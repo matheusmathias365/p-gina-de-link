@@ -39,3 +39,28 @@
   from = "/tema/*"
   to = "/perguntas/index.html"
   status = 200
+
+# Atalhos curtos para divulgar
+[[redirects]]
+  from = "/p"
+  to = "/perguntas/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/s"
+  to = "/sorteio/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/t"
+  to = "/tribunal/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/c"
+  to = "/confissoes/"
+  status = 302
+  force = true

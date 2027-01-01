@@ -74,6 +74,7 @@ Se der erro, a página mostra um código:
 
 Um sistema próprio, no lugar do NGL. **Ele nunca cria pergunta:** só aparece na caixa o que alguém escreveu e enviou.
 
+- `/p`, `/s`, `/t` e `/c`: atalhos para perguntas, sorteio, tribunal e confissões.
 - `/perguntas/`: a pessoa escreve a própria pergunta.
 - `/sorteio/`: uma roleta escolhe o tema, e a pessoa escreve. O sorteio nunca envia nada sozinho.
 - `/confissoes/`, `/tribunal/` e `/tema/<id>/`: abrem direto em um tema.
