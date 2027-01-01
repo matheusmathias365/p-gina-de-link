@@ -34,7 +34,8 @@ article span{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius
 dialog{width:min(430px,calc(100% - 20px));max-height:calc(100dvh - 20px);border:0;border-radius:34px;padding:22px 16px 16px;background:#1d1d1d;color:#fff}dialog::backdrop{background:#000b}
 dialog h2{font:800 24px/1.1 Arq,system-ui;letter-spacing:-.03em;margin:0 4px 12px}dialog textarea{height:110px;display:block}
 #selos{display:flex;gap:8px}#selos button{min-height:44px;padding:8px;font-size:14px;background:#ffffff24}#selos [aria-pressed=true]{background:#fff;color:#111}
-dialog canvas{display:block;width:min(210px,60%);margin:14px auto;border-radius:16px}dialog button{margin-top:8px}
+#aviso{margin:0 4px 6px;text-align:center;font-size:15px;color:#ffffffd9}#aviso:empty{display:none}
+#previa{display:block;height:auto;aspect-ratio:9/16;background:#000;-webkit-touch-callout:default;width:min(210px,60%);margin:14px auto;border-radius:16px}dialog button{margin-top:8px}
 </style></head><body><main>
 <section id="porta" hidden><h1>Minha caixa</h1><form id="login"><input id="usuario" name="username" autocomplete="username" value="matheus" hidden><input id="senha" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button id="entrar">Entrar</button></form><p class="erro" id="erro" role="alert" hidden></p></section>
 <section id="caixa" hidden><div class="topo"><div><h1>Minha caixa</h1><div class="nota" id="resumo" role="status"></div></div><button class="leve" id="atualizar">Atualizar</button></div>
@@ -42,7 +43,7 @@ dialog canvas{display:block;width:min(210px,60%);margin:14px auto;border-radius:
 <div class="vazio" id="vazio" hidden><p>Silêncio total por aqui. Aqui só entra mensagem de gente de verdade, então bora divulgar.</p><button id="divulgar">Copiar meu link</button></div>
 <button class="leve" id="sair">Sair</button></section>
 </main>
-<dialog id="story" aria-labelledby="ts"><h2 id="ts">Responder no story</h2><textarea id="resposta" maxlength="180" placeholder="Escreva sua resposta" aria-label="Sua resposta"></textarea><div id="selos" role="group" aria-label="Carimbo"></div><canvas id="tela" width="1080" height="1920" role="img" aria-label="Prévia do story"></canvas><button id="salvar">Salvar imagem</button><button class="leve" id="fechar">Fechar</button></dialog>
+<dialog id="story" aria-labelledby="ts"><h2 id="ts">Responder no story</h2><textarea id="resposta" maxlength="180" placeholder="Escreva sua resposta" aria-label="Sua resposta"></textarea><div id="selos" role="group" aria-label="Carimbo"></div><canvas id="tela" width="1080" height="1920" hidden></canvas><img id="previa" width="1080" height="1920" alt="Prévia do story"><p id="aviso" role="status"></p><button id="salvar">Baixar imagem</button><button class="leve" id="mandar" hidden>Compartilhar</button><button class="leve" id="fechar">Fechar</button></dialog>
 <script type="module">import{tema}from'/temas.js';{
 const $=i=>document.getElementById(i);let aberta=null;
 const api=async(u,m='GET',c)=>{const r=await fetch(u,{method:m,cache:'no-store',headers:c?{'Content-Type':'application/json'}:{},body:c&&JSON.stringify(c)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.erro||'falha'),{s:r.status});return d};
@@ -77,14 +78,27 @@ const titulo=(t,x,y,f,w,cor)=>{do{c.font=`800 ${f}px Arq,sans-serif`}while(c.mea
 let selo='';
 const carimbo=t=>girar(250,1275,-9,()=>{c.font='800 62px Arq,sans-serif';const w=c.measureText(t).width+60,x=Math.max(250,w/2+48),r=(p)=>{c.beginPath();if(c.roundRect)c.roundRect(x-w/2+p,1220+p,w-2*p,110-2*p,18-p);else c.rect(x-w/2+p,1220+p,w-2*p,110-2*p)};
   c.shadowColor='#000b';c.shadowBlur=34;c.shadowOffsetY=12;c.fillStyle='#f4f1ea';r(0);c.fill();c.shadowColor='transparent';c.strokeStyle=c.fillStyle='#c80f17';c.lineWidth=5;r(10);c.stroke();c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,1278)});
-const desenhar=async()=>{const p=aberta,t=tema(p.tipo);let f;try{[f]=await Promise.all([fundo(),document.fonts.load('600 40px Arq'),document.fonts.load('800 40px Arq')])}catch{$('salvar').textContent='A arte não carregou. Feche e tente de novo';return}
+// A imagem fica pronta antes do toque: o celular só deixa compartilhar na hora do toque
+let pronto=null,relogio=0;
+const avisar=t=>{$('aviso').textContent=t};
+const preparar=()=>{clearTimeout(relogio);relogio=0;const u=$('tela').toDataURL('image/jpeg',.93),t=atob(u.split(',')[1]),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);
+  pronto=new File([b],'story-matheus.jpg',{type:'image/jpeg'});$('previa').src=u;$('mandar').hidden=!podeMandar()};
+const podeMandar=()=>{try{return !!navigator.canShare?.({files:[pronto]})}catch{return false}};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),DENTRO=/Instagram|FBAN|FBAV|; wv\)/.test(navigator.userAgent);
+const SEGURE='segure o dedo na imagem acima e toque em salvar ou baixar.';
+const desenhar=async()=>{const p=aberta,t=tema(p.tipo);let f;try{[f]=await Promise.all([fundo(),document.fonts.load('600 40px Arq'),document.fonts.load('800 40px Arq')])}catch{avisar('A arte não carregou. Feche e tente de novo.');return}
   if(p!==aberta)return;c.drawImage(f,0,0,1080,1920);girar(880,382,7,()=>titulo(t.fita||'100% ANÔNIMO',534,383,36,500,'#fff'));girar(540,612,-2,()=>titulo(t.papel,108,470,58,840,'#c80f17'));
-  escrever(p.texto,PAPEL);titulo(t.resposta||'Eu respondo:',104,1442,46,860,'#fff');if($('resposta').value.trim())escrever($('resposta').value.trim(),BALAO);if(selo)carimbo(selo)};
-const abrir=p=>{aberta=p;selo='';$('selos').replaceChildren(...(tema(p.tipo).selos||[]).map(t=>{const b=botao(t,'',()=>{selo=selo===t?'':t;for(const o of $('selos').children)o.setAttribute('aria-pressed',o.textContent===selo);desenhar()});b.setAttribute('aria-pressed','false');return b}));$('resposta').value='';$('salvar').textContent='Salvar imagem';$('story').showModal();desenhar()};
+  escrever(p.texto,PAPEL);titulo(t.resposta||'Eu respondo:',104,1442,46,860,'#fff');if($('resposta').value.trim())escrever($('resposta').value.trim(),BALAO);if(selo)carimbo(selo);clearTimeout(relogio);relogio=setTimeout(preparar,pronto?250:0)};
+const abrir=p=>{aberta=p;selo='';$('selos').replaceChildren(...(tema(p.tipo).selos||[]).map(t=>{const b=botao(t,'',()=>{selo=selo===t?'':t;for(const o of $('selos').children)o.setAttribute('aria-pressed',o.textContent===selo);desenhar()});b.setAttribute('aria-pressed','false');return b}));$('resposta').value='';avisar('');pronto=null;$('previa').removeAttribute('src');$('story').showModal();desenhar()};
 $('resposta').addEventListener('input',desenhar);
 $('fechar').addEventListener('click',()=>$('story').close());
-$('salvar').addEventListener('click',async()=>{await desenhar();const b=await new Promise(r=>$('tela').toBlob(r,'image/png'));const f=new File([b],'resposta-story.png',{type:'image/png'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);$('salvar').textContent='Imagem salva'});
+const mandar=async()=>{try{await navigator.share({files:[pronto]});return true}catch(e){return e.name==='AbortError'}};
+const garantir=()=>{if(relogio)preparar();if(!pronto)avisar('A imagem ainda está carregando. Tente de novo em um instante.');return pronto};
+$('mandar').addEventListener('click',async()=>{if(garantir()&&!await mandar())avisar('Não consegui compartilhar. Toque em Baixar imagem.')});
+$('salvar').addEventListener('click',async()=>{if(!garantir())return;
+  // No iPhone, "Salvar imagem" fica no menu do sistema. Nos outros, baixa direto
+  if(IOS&&podeMandar()){avisar('No menu que abriu, toque em Salvar Imagem.');if(await mandar())return}
+  const a=document.createElement('a'),u=URL.createObjectURL(pronto);a.href=u;a.download=pronto.name;a.hidden=true;$('story').append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+  avisar(DENTRO?'O navegador deste app costuma bloquear downloads. Abra a página no Chrome ou no Safari, ou '+SEGURE:'Veja na pasta Downloads ou na galeria. Se não baixou, '+SEGURE)});
 carregar();
 }</script></body></html>
